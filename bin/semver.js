@@ -114,8 +114,16 @@ const main = () => {
   if (!versions.length) {
     return fail()
   }
-  if (inc && (versions.length !== 1 || range.length)) {
-    return failInc()
+  if (inc) {
+    if (versions.length !== 1 || range.length) {
+      return failInc()
+    }
+    const input = semver.clean(versions[0], options)
+    const result = semver.inc(input, inc.value, options, identifier, identifierBase)
+    if (result === null) {
+      return fail()
+    }
+    return console.log(result)
   }
 
   for (let i = 0, l = range.length; i < l; i++) {
@@ -129,7 +137,6 @@ const main = () => {
   versions
     .sort((a, b) => semver[reverse ? 'rcompare' : 'compare'](a, b, options))
     .map(v => semver.clean(v, options))
-    .map(v => inc ? semver.inc(v, inc.value, options, identifier, identifierBase) : v)
     .forEach(v => console.log(v))
 }
 

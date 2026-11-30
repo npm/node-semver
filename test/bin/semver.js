@@ -38,6 +38,15 @@ t.test('inc tests', t => Promise.all([
   ['-i', 'invalid', '1.0.0'], // invalid -i value, should warn
 ].map(args => t.resolveMatchSnapshot(run(args), args.join(' ')))))
 
+t.test('failed increments exit without printing a version', t => Promise.all([
+  ['-i', 'release', '1.2.3'],
+  ['-i', 'prerelease', '--preid', 'beta.', '1.2.3'],
+].map(async (args) => {
+  const { code, out } = await run(args)
+  t.equal(code, 1, `${args.join(' ')} exits with an error`)
+  t.equal(out, '', `${args.join(' ')} leaves stdout empty`)
+})))
+
 t.test('help output', t => Promise.all([
   ['-h'],
   ['-?'],
