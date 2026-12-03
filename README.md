@@ -322,6 +322,11 @@ character is in fact optional.
 * `1` := `1.x.x` := `>=1.0.0 <2.0.0-0`
 * `1.2` := `1.2.x` := `>=1.2.0 <1.3.0-0`
 
+In a range, `>` with a partial version advances past the X-Range that
+version represents. For example, `>1.2` and `>1.2.x` both expand to
+`>=1.3.0` by default. With `includePrerelease: true`, their lower bound
+is `>=1.3.0-0`.
+
 #### Tilde Ranges `~1.2.3` `~1.2` `~1`
 
 Allows patch-level changes if a minor version is specified on the
