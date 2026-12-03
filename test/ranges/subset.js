@@ -40,6 +40,14 @@ const cases = [
   ['<2.0.0', '>=0.0.0-0', true, { includePrerelease: true }],
   ['<1.0.0', '0.x', false, { includePrerelease: true }],
 
+  // An explicit 0.0.0 prerelease upper bound can admit 0.0.0-0
+  // even without includePrerelease.
+  ['<0.0.0-beta', '>=0.0.0-alpha <2.0.0', false],
+  ['<=0.0.0-beta', '>=0.0.0-alpha <2.0.0', false],
+  ['<0.0.0-beta', '>=0.0.0-0 <2.0.0', true],
+  ['<=0.0.0-0', '>=0.0.0-0 <2.0.0', true],
+  ['<0.0.0-0', '*', true],
+
   // prerelease edge cases
   ['^1.2.3-pre.0', '>=1.0.0', false],
   ['^1.2.3-pre.0', '>=1.0.0', true, { includePrerelease: true }],

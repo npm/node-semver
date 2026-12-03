@@ -212,13 +212,17 @@ const simpleSubset = (sub, dom, options) => {
     return false
   }
 
-  // A missing lower bound in sub is bounded below by the lowest version
-  // (0.0.0, or 0.0.0-0 in prerelease mode), so sub is only excluded when
-  // a lower bound in dom rejects that minimum. Eg, <2.0.0 is a subset of
-  // * (that is, >=0.0.0), but not of >=1.0.0.
+  // A missing lower bound in sub is bounded by the lowest admitted version.
+  // A lower bound in dom only excludes sub if it rejects that minimum.
+  // An upper bound can opt in to prereleases of the 0.0.0 tuple even
+  // when includePrerelease is off, unless it excludes 0.0.0-0 itself.
   if (lt && hasDomGT && !gt && gtltComp !== 0) {
-    const min = options.includePrerelease
-      ? minimumVersionWithPreRelease[0].semver
+    const preMin = minimumVersionWithPreRelease[0].semver
+    const includesZeroPrerelease = lt.semver.major === 0 &&
+      lt.semver.minor === 0 && lt.semver.patch === 0 &&
+      lt.semver.prerelease.length > 0 && lt.test(preMin)
+    const min = options.includePrerelease || includesZeroPrerelease
+      ? preMin
       : minimumVersion[0].semver
     const domAdmitsMin = dom.every(c =>
       (c.operator !== '>' && c.operator !== '>=') || c.test(min))
