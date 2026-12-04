@@ -68,31 +68,13 @@ jobs:
             os: windows-latest
             shell: cmd
         node-version:
-          - 10.0.0
-          - 10.x
-          - 12.x
-          - 14.x
-          - 16.x
-          - 18.x
-          - 20.x
+          - 22.9.0
           - 22.x
           - 24.x
           - 26.x
         exclude:
-          - platform: { name: macOS, os: macos-latest, shell: bash }
-            node-version: 10.0.0
-          - platform: { name: macOS, os: macos-latest, shell: bash }
-            node-version: 10.x
-          - platform: { name: macOS, os: macos-latest, shell: bash }
-            node-version: 12.x
-          - platform: { name: macOS, os: macos-latest, shell: bash }
-            node-version: 14.x
           - platform: { name: macOS, os: macos-15-intel, shell: bash }
-            node-version: 16.x
-          - platform: { name: macOS, os: macos-15-intel, shell: bash }
-            node-version: 18.x
-          - platform: { name: macOS, os: macos-15-intel, shell: bash }
-            node-version: 20.x
+            node-version: 22.9.0
           - platform: { name: macOS, os: macos-15-intel, shell: bash }
             node-version: 22.x
           - platform: { name: macOS, os: macos-15-intel, shell: bash }
@@ -123,7 +105,9 @@ jobs:
           node: ${{ steps.node.outputs.node-version }}
       - name: Install Dependencies
         run: npm i --ignore-scripts --no-audit --no-fund
-      - name: Add Problem Matcher
-        run: echo "::add-matcher::.github/matchers/tap.json"
-      - name: Test
+      - name: Test (with coverage on Node >= 24)
+        if: ${{ startsWith(matrix.node-version, '24') }}
+        run: npm run test:cover --ignore-scripts
+      - name: Test (without coverage on Node < 24)
+        if: ${{ !startsWith(matrix.node-version, '24') }}
         run: npm test --ignore-scripts
