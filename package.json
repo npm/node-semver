@@ -4,7 +4,7 @@
   "description": "The semantic version parser used by npm.",
   "main": "index.js",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test './test/**/*.js'",
     "snap": "node --test --test-update-snapshots './test/**/*.js'",
     "lint": "npm run eslint",
     "postlint": "template-oss-check",
@@ -39,13 +39,13 @@
     "range.bnf"
   ],
   "engines": {
-    "node": "^20.17.0 || >=22.9.0"
+    "node": ">=22.9.0"
   },
   "author": "GitHub Inc.",
   "templateOSS": {
     "//@npmcli/template-oss": "This file is partially managed by @npmcli/template-oss. Edits may be overwritten.",
     "version": "5.0.0",
-    "engines": "^20.17.0 || >=22.9.0",
+    "engines": ">=22.9.0",
     "testRunner": "node:test",
     "distPaths": [
       "classes/",
