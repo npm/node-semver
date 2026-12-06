@@ -2,6 +2,7 @@
 
 const { test } = require('tap')
 const minVersion = require('../../ranges/min-version')
+const { MAX_SAFE_INTEGER } = require('../../internal/constants')
 
 test('minimum version in range tests', (t) => {
   // [range, minimum, loose or options]
@@ -86,6 +87,16 @@ test('minimum version in range tests', (t) => {
     [`>0.0.0-${'a'.repeat(248)}`, `0.0.0-${'a'.repeat(248)}.0`, true],
     [`>0.0.0-${'a'.repeat(248)}`, `0.0.0-${'a'.repeat(248)}.0`, { includePrerelease: true }],
     ['>=0.0.0', '0.0.0'],
+    // a '>' bound with a component at the largest safe integer carries into
+    // the next component instead of producing an unrepresentable version
+    [`>3.0.${MAX_SAFE_INTEGER}`, '3.1.0'],
+    [`>3.0.${MAX_SAFE_INTEGER}`, '3.1.0-0', { includePrerelease: true }],
+    [`>3.${MAX_SAFE_INTEGER}.${MAX_SAFE_INTEGER}`, '4.0.0'],
+    [`>=1.2.3 || >3.0.${MAX_SAFE_INTEGER}`, '1.2.3'],
+    [`>3.0.${MAX_SAFE_INTEGER} || >=1.2.3`, '1.2.3'],
+    // nothing is above the largest representable version
+    [`>${MAX_SAFE_INTEGER}.${MAX_SAFE_INTEGER}.${MAX_SAFE_INTEGER}`, null],
+    [`>${MAX_SAFE_INTEGER}.${MAX_SAFE_INTEGER}.${MAX_SAFE_INTEGER} || >=2.0.0`, '2.0.0'],
 
     // includePrerelease
     ['*', '0.0.0-0', { includePrerelease: true }],

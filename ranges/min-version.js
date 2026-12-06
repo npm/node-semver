@@ -3,7 +3,7 @@
 const SemVer = require('../classes/semver')
 const Range = require('../classes/range')
 const { ANY } = require('../classes/comparator')
-const { MAX_LENGTH } = require('../internal/constants')
+const { MAX_LENGTH, MAX_SAFE_INTEGER } = require('../internal/constants')
 const gt = require('../functions/gt')
 
 const minVersion = (range, loose) => {
@@ -24,6 +24,7 @@ const minVersion = (range, loose) => {
     const comparators = range.set[i]
 
     let setMin = null
+    let impossible = false
     comparators.forEach((comparator) => {
       if (comparator.semver === ANY) {
         return
@@ -33,7 +34,22 @@ const minVersion = (range, loose) => {
       switch (comparator.operator) {
         case '>':
           if (compver.prerelease.length === 0) {
-            compver.patch++
+            // Step to the next version, carrying into the next component when
+            // one is already at the largest safe integer. Nothing is above the
+            // largest representable version, so such a set has no minimum.
+            if (compver.patch < MAX_SAFE_INTEGER) {
+              compver.patch++
+            } else if (compver.minor < MAX_SAFE_INTEGER) {
+              compver.minor++
+              compver.patch = 0
+            } else if (compver.major < MAX_SAFE_INTEGER) {
+              compver.major++
+              compver.minor = 0
+              compver.patch = 0
+            } else {
+              impossible = true
+              return
+            }
           } else if (compver.format().length + 2 <= MAX_LENGTH) {
             compver.prerelease.push(0)
           } else {
@@ -58,7 +74,7 @@ const minVersion = (range, loose) => {
           throw new Error(`Unexpected operation: ${comparator.operator}`)
       }
     })
-    if (!setMin) {
+    if (impossible || !setMin) {
       continue
     }
     // Check the candidate against its own set, so a set with no valid version
