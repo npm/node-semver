@@ -2,9 +2,9 @@
 
 const parse = require('./parse.js')
 
-const diff = (version1, version2) => {
-  const v1 = parse(version1, null, true)
-  const v2 = parse(version2, null, true)
+const diff = (version1, version2, options) => {
+  const v1 = parse(version1, options, true)
+  const v2 = parse(version2, options, true)
   const comparison = v1.compare(v2)
 
   if (comparison === 0) {
