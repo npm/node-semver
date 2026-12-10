@@ -387,6 +387,11 @@ zero.
 Putting all this together, here is a Backus-Naur grammar for ranges,
 for the benefit of parser authors:
 
+Before parsing, node-semver trims the range string and replaces each
+run of JavaScript whitespace (`\s`), including tabs and newlines, with
+a single ASCII space. The space literals in the grammar below and in
+`range.bnf` refer to this normalized input.
+
 ```bnf
 range-set  ::= range ( logical-or range ) *
 logical-or ::= wsp '||' wsp
