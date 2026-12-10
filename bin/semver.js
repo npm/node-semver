@@ -153,6 +153,9 @@ Options:
 -r --range <range>
         Print versions that match the specified range.
 
+-rv --reverse
+        Print versions in descending order.
+
 -i --increment [<level>]
         Increment a version by the specified level.  Level can
         be one of: major, minor, patch, premajor, preminor,
@@ -189,7 +192,7 @@ all supplied ranges, and prints all satisfying versions.
 
 If no satisfying versions are found, then exits failure.
 
-Versions are printed in ascending order, so supplying
-multiple versions to the utility will just sort them.`)
+Versions are printed in ascending order by default.
+Use --reverse for descending order.`)
 
 main()
