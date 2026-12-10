@@ -491,10 +491,12 @@ strings that they parse.
 
 ### Sorting
 
-* `sort(versions)`: Returns a sorted array of versions based on the `compareBuild` 
-  function.
-* `rsort(versions)`: The reverse of `sort`. Returns an array of versions based on
-  the `compareBuild` function in descending order.
+* `sort(versions)`: Sorts the array in place in ascending order using
+  `compareBuild` and returns the same array.
+* `rsort(versions)`: Sorts the array in place in descending order using
+  `compareBuild` and returns the same array.
+
+Pass a copy, such as `semver.sort([...versions])`, to preserve the original order.
 
 ### Comparators
 
