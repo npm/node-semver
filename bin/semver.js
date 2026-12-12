@@ -98,17 +98,16 @@ const main = () => {
 
   options = parseOptions({ loose, includePrerelease, rtl })
 
-  if (
-    inc &&
-    versions.includes(inc.maybeErrantValue) &&
-    !semver.valid(inc.maybeErrantValue, options)
-  ) {
+  const incIndex = inc ? versions.indexOf(inc.maybeErrantValue) : -1
+  versions = versions.map((v) => {
+    return coerce ? (semver.coerce(v, options) || { version: v }).version : v
+  })
+
+  if (incIndex !== -1 && !semver.valid(versions[incIndex], options)) {
     console.warn(`Invalid value for ${inc.option}; defaulting to 'patch'. This may become a failure in future major versions.`)
   }
 
-  versions = versions.map((v) => {
-    return coerce ? (semver.coerce(v, options) || { version: v }).version : v
-  }).filter((v) => {
+  versions = versions.filter((v) => {
     return semver.valid(v, options)
   })
   if (!versions.length) {
