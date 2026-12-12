@@ -49,9 +49,9 @@ const subset = (sub, dom, options = {}) => {
 
   sub = new Range(sub, options)
   dom = new Range(dom, options)
-  let sawNonNull = false
 
   OUTER: for (const simpleSub of sub.set) {
+    let sawNonNull = false
     for (const simpleDom of dom.set) {
       const isSub = simpleSubset(simpleSub, simpleDom, options)
       sawNonNull = sawNonNull || isSub !== null
@@ -59,10 +59,8 @@ const subset = (sub, dom, options = {}) => {
         continue OUTER
       }
     }
-    // the null set is a subset of everything, but null simple ranges in
-    // a complex range should be ignored.  so if we saw a non-null range,
-    // then we know this isn't a subset, but if EVERY simple range was null,
-    // then it is a subset.
+    // Ignore null branches. A non-null branch must be a subset of at least
+    // one branch of dom.
     if (sawNonNull) {
       return false
     }
