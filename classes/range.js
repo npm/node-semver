@@ -175,20 +175,25 @@ class Range {
       throw new TypeError('a Range is required')
     }
 
+    options = parseOptions(options)
     return this.set.some((thisComparators) => {
-      return (
-        isSatisfiable(thisComparators, options) &&
-        range.set.some((rangeComparators) => {
-          return (
-            isSatisfiable(rangeComparators, options) &&
-            thisComparators.every((thisComparator) => {
-              return rangeComparators.every((rangeComparator) => {
-                return thisComparator.intersects(rangeComparator, options)
-              })
+      const satisfiable = isSatisfiable(thisComparators, options)
+      return range.set.some((rangeComparators) => {
+        if (thisComparators.length > 1 || rangeComparators.length > 1) {
+          const pin = thisComparators.find(isPrereleasePin) ||
+            rangeComparators.find(isPrereleasePin)
+          if (pin) {
+            return testSet(thisComparators, pin.semver, options) &&
+              testSet(rangeComparators, pin.semver, options)
+          }
+        }
+        return satisfiable && isSatisfiable(rangeComparators, options) &&
+          thisComparators.every((thisComparator) => {
+            return rangeComparators.every((rangeComparator) => {
+              return thisComparator.intersects(rangeComparator, options)
             })
-          )
-        })
-      )
+          })
+      })
     })
   }
 
@@ -539,6 +544,9 @@ const hyphenReplace = incPr => ($0,
 
   return `${from} ${to}`.trim()
 }
+
+const isPrereleasePin = comparator => !comparator.operator &&
+  comparator.semver !== Comparator.ANY && comparator.semver.prerelease.length > 0
 
 const testSet = (set, version, options) => {
   for (let i = 0; i < set.length; i++) {
