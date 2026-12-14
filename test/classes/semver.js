@@ -123,6 +123,21 @@ test('incrementing', t => {
   }))
 })
 
+test('compound prerelease identifiers compare like their serialized form', t => {
+  const v = new SemVer('1.2.3+build.1').inc('prerelease', 'rc.dev')
+  t.strictSame(v.prerelease, ['rc', 'dev', 0])
+  t.equal(v.raw, '1.2.4-rc.dev.0+build.1')
+  t.equal(v.compare('1.2.4-rc.z'), -1)
+  v.inc('prerelease', 'rc.dev')
+  t.strictSame(v.prerelease, ['rc', 'dev', 1])
+  t.equal(v.raw, '1.2.4-rc.dev.1+build.1')
+  v.inc('prerelease', 'rc.2.dev', false)
+  t.strictSame(v.prerelease, ['rc', 2, 'dev'])
+  v.inc('prerelease', 'rc.2.dev', 1)
+  t.strictSame(v.prerelease, ['rc', 2, 'dev', 1])
+  t.end()
+})
+
 test('invalid increments', (t) => {
   t.throws(
     () => new SemVer('1.2.3').inc('prerelease', '', false),
