@@ -285,6 +285,15 @@ deterministic ways.
 Advanced ranges may be combined in the same way as primitive
 comparators using white space or `||`.
 
+Numeric version components are limited to `Number.MAX_SAFE_INTEGER`. This
+limit also applies to bounds generated from range shorthand. For example,
+`9007199254740991.0.0` is a valid version, but
+`validRange('^9007199254740991.0.0')` returns `null` because its generated
+upper bound exceeds the limit. Use an exact version to match just that
+release, or write primitive comparators using bounds within the limit. For
+example, `>=1.9007199254740991.0 <2.0.0-0` can match versions in that minor
+line even though `~1.9007199254740991.0` is invalid.
+
 #### Hyphen Ranges `X.Y.Z - A.B.C`
 
 Specifies an inclusive set.
