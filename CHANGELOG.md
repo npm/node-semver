@@ -1,5 +1,34 @@
 # Changelog
 
+## [7.8.6](https://github.com/npm/node-semver/compare/v7.8.5...v7.8.6) (2026-11-02)
+### Bug Fixes
+* [`69b305d`](https://github.com/npm/node-semver/commit/69b305d8a243c1ae9e0982dbe67217ab2bb9474b) [#918](https://github.com/npm/node-semver/pull/918) improve range parsing performance (#918) (@reggi, @Copilot)
+### Chores
+* [`7257c14`](https://github.com/npm/node-semver/commit/7257c14239476205b4b0bf7e47b07b3e7a517be6) [#917](https://github.com/npm/node-semver/pull/917) cover comparator normalization (#917) (@reggi, @Copilot)
+
+## [7.8.5](https://github.com/npm/node-semver/compare/v7.8.4...v7.8.5) (2026-06-19)
+### Bug Fixes
+* [`9c8692a`](https://github.com/npm/node-semver/commit/9c8692ae05416e9dbe88d95ffe2b80e6964550fe) [#878](https://github.com/npm/node-semver/pull/878) include prereleases in tilde range lower bound with includePrerelease (#878) (@chatman-media)
+
+## [7.8.4](https://github.com/npm/node-semver/compare/v7.8.3...v7.8.4) (2026-06-09)
+### Bug Fixes
+* [`e583226`](https://github.com/npm/node-semver/commit/e583226b165edd6530502cf731eda334527af6fe) [#874](https://github.com/npm/node-semver/pull/874) reject numeric segments after x-ranges (@pupuking723)
+
+## [7.8.3](https://github.com/npm/node-semver/compare/v7.8.2...v7.8.3) (2026-06-08)
+### Bug Fixes
+* [`046da7f`](https://github.com/npm/node-semver/commit/046da7f527cc72a482b5dea8cb59392be65bf186) [#872](https://github.com/npm/node-semver/pull/872) align caret includePrerelease lower bounds (#872) (@wayyoungboy)
+### Chores
+* [`3485dda`](https://github.com/npm/node-semver/commit/3485ddadb2ca0d0691392ee5ce620072e1b1e040) [#866](https://github.com/npm/node-semver/pull/866) bump @npmcli/eslint-config from 6.0.1 to 7.0.0 (#866) (@dependabot[bot])
+
+## [7.8.2](https://github.com/npm/node-semver/compare/v7.8.1...v7.8.2) (2026-06-04)
+### Bug Fixes
+* [`bea6028`](https://github.com/npm/node-semver/commit/bea6028694a75e840f48b288ac019e9644cfe6e8) [#870](https://github.com/npm/node-semver/pull/870) increment dotted prerelease identifiers (#870) (@liuzemei, @SheldonNeo)
+
+## [7.8.1](https://github.com/npm/node-semver/compare/v7.8.0...v7.8.1) (2026-05-21)
+### Bug Fixes
+* [`17aa702`](https://github.com/npm/node-semver/commit/17aa702d91166472b197a2ea768f085083bee2e4) [#869](https://github.com/npm/node-semver/pull/869) strip build metadata before comparator trimming (#869) (@owlstronaut)
+* [`5f3ca13`](https://github.com/npm/node-semver/commit/5f3ca133e040210b6ea80c350a1d61d9da02e722) [#867](https://github.com/npm/node-semver/pull/867) handle prerelease bounds in subset (#867) (@puneetdixit200, Puneet Dixit)
+
 ## [7.8.0](https://github.com/npm/node-semver/compare/v7.7.4...v7.8.0) (2026-05-08)
 ### Features
 * [`0d0a0a2`](https://github.com/npm/node-semver/commit/0d0a0a2582fb1486bc6cd255ba18819c441ed149) [#855](https://github.com/npm/node-semver/pull/855) Add `truncate` function (#855) (@pjohnmeyer, @owlstronaut)
