@@ -37,8 +37,8 @@ const compare = require('../functions/compare.js')
 //     - If no C has a prerelease and the GT.semver tuple, return false
 // - If LT
 //   - If LT.semver is greater than any < or <= comp in C, return false
-//     (except that <X-0 admits the same versions as <X when not in
-//     prerelease mode)
+//     (except that <X-0 and <X agree for upper-bound-only ranges
+//     outside prerelease mode)
 //   - If LT is <=, and LT.semver does not satisfy every C, return false
 //   - If LT.semver has a prerelease, and not in prerelease mode
 //     - If no C has a prerelease and the LT.semver tuple, return false
@@ -193,7 +193,7 @@ const simpleSubset = (sub, dom, options) => {
       }
       if (c.operator === '<' || c.operator === '<=') {
         lower = lowerLT(lt, c, options)
-        if (lower === c && lower !== lt && !sameUpperBound(lt, c, options)) {
+        if (lower === c && lower !== lt && (gt || !sameUpperBound(lt, c, options))) {
           return false
         }
       } else if (lt.operator === '<=' && !c.test(lt.semver)) {
@@ -241,7 +241,8 @@ const simpleSubset = (sub, dom, options) => {
   return true
 }
 
-// without includePrerelease, <1.2.3-0 admits the same versions as <1.2.3
+// Only compare upper-bound-only ranges here. A lower bound like
+// >1.2.3-alpha can admit prereleases that <1.2.3-0 excludes.
 const sameUpperBound = (lt, c, options) =>
   !options.includePrerelease &&
   lt.operator === '<' && c.operator === '<' &&
