@@ -51,6 +51,15 @@ test('ranges intersect', (t) => {
   t.end()
 })
 
+test('pinned prerelease intersections respect includePrerelease', t => {
+  const caret = '^1.2.3-beta.2'
+  const pin = '1.2.4-beta.1'
+  const options = { includePrerelease: true }
+  t.ok(intersects(caret, pin, options))
+  t.ok(intersects(pin, caret, options))
+  t.end()
+})
+
 test('missing comparator parameter in intersect comparators', (t) => {
   t.throws(() => {
     new Comparator('>1.0.0').intersects()
