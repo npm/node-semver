@@ -35,3 +35,20 @@ test('equality tests', (t) => {
   }))
   t.end()
 })
+
+test('compare numeric prerelease identifiers above MAX_SAFE_INTEGER', (t) => {
+  const eq = require('../../functions/eq.js')
+  const lt = require('../../functions/lt.js')
+  const gt = require('../../functions/gt.js')
+  const a = '1.0.0-9007199254740992'
+  const b = '1.0.0-9007199254740993'
+
+  t.equal(compare(a, b), -1)
+  t.equal(compare(b, a), 1)
+  t.equal(compare(a, a), 0)
+  t.equal(eq(a, b), false)
+  t.equal(lt(a, b), true)
+  t.equal(gt(b, a), true)
+  t.same([b, a].sort(compare), [a, b])
+  t.end()
+})

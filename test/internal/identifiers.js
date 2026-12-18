@@ -22,3 +22,19 @@ test('rcompareIdentifiers and compareIdentifiers', (t) => {
   t.equal(rcompareIdentifiers(1, 1), 0)
   t.end()
 })
+
+test('compareIdentifiers compares large numeric identifiers by value', (t) => {
+  const big = '9007199254740992'
+  const bigger = '9007199254740993'
+
+  t.equal(compareIdentifiers(big, bigger), -1)
+  t.equal(compareIdentifiers(bigger, big), 1)
+  t.equal(compareIdentifiers(big, big), 0)
+  t.equal(compareIdentifiers(big, '9'.repeat(30)), -1)
+  t.equal(compareIdentifiers('9'.repeat(30), big), 1)
+  t.equal(compareIdentifiers('0' + big, big), 0)
+  t.equal(compareIdentifiers(2, bigger), -1)
+  t.equal(compareIdentifiers('beta', 'alpha'), 1)
+  t.equal(compareIdentifiers('alpha', 'alpha'), 0)
+  t.end()
+})
