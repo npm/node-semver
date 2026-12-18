@@ -9,7 +9,7 @@ module.exports = (versions, range, options) => {
   const set = []
   let first = null
   let prev = null
-  const v = versions.sort((a, b) => compare(a, b, options))
+  const v = versions.slice().sort((a, b) => compare(a, b, options))
   for (const version of v) {
     const included = satisfies(version, range, options)
     if (included) {
