@@ -52,7 +52,7 @@
   "author": "GitHub Inc.",
   "templateOSS": {
     "//@npmcli/template-oss": "This file is partially managed by @npmcli/template-oss. Edits may be overwritten.",
-    "version": "5.3.0",
+    "version": "5.4.0",
     "engines": ">=10",
     "distPaths": [
       "classes/",
