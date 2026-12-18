@@ -7,8 +7,19 @@ const { safeRe: re, t } = require('../internal/re')
 const parseOptions = require('../internal/parse-options')
 const { compareIdentifiers } = require('../internal/identifiers')
 
-const isPrereleaseIdentifier = (prerelease, identifier) => {
-  const identifiers = identifier.split('.')
+const numeric = /^[0-9]+$/
+
+const parsePrerelease = identifier => identifier.split('.').map((id) => {
+  if (numeric.test(id)) {
+    const num = +id
+    if (num >= 0 && num < MAX_SAFE_INTEGER) {
+      return num
+    }
+  }
+  return id
+})
+
+const isPrereleaseIdentifier = (prerelease, identifiers) => {
   if (identifiers.length > prerelease.length) {
     return false
   }
@@ -76,19 +87,7 @@ class SemVer {
     }
 
     // numberify any prerelease numeric ids
-    if (!m[4]) {
-      this.prerelease = []
-    } else {
-      this.prerelease = m[4].split('.').map((id) => {
-        if (/^[0-9]+$/.test(id)) {
-          const num = +id
-          if (num >= 0 && num < MAX_SAFE_INTEGER) {
-            return num
-          }
-        }
-        return id
-      })
-    }
+    this.prerelease = m[4] ? parsePrerelease(m[4]) : []
 
     this.build = m[5] ? m[5].split('.') : []
     this.format()
@@ -299,40 +298,34 @@ class SemVer {
       // 1.0.0 'pre' would become 1.0.0-0 which is the wrong direction.
       case 'pre': {
         const base = Number(identifierBase) ? 1 : 0
+        const prefix = identifier ? parsePrerelease(identifier) : []
+
+        if (identifier) {
+          const matches = isPrereleaseIdentifier(this.prerelease, prefix)
+          if (matches && this.prerelease.length === prefix.length && identifierBase === false) {
+            throw new Error('invalid increment argument: identifier already exists')
+          }
+          // 1.2.0-beta.1 bumps to 1.2.0-beta.2,
+          // 1.2.0-beta.fooblz or 1.2.0-beta bumps to 1.2.0-beta.0
+          if (!matches || !numeric.test(this.prerelease[prefix.length])) {
+            this.prerelease = identifierBase === false ? prefix : [...prefix, base]
+            break
+          }
+        }
 
         if (this.prerelease.length === 0) {
           this.prerelease = [base]
-        } else {
-          let i = this.prerelease.length
-          while (--i >= 0) {
-            if (typeof this.prerelease[i] === 'number') {
-              this.prerelease[i]++
-              i = -2
-            }
-          }
-          if (i === -1) {
-            // didn't increment anything
-            if (identifier === this.prerelease.join('.') && identifierBase === false) {
-              throw new Error('invalid increment argument: identifier already exists')
-            }
-            this.prerelease.push(base)
+          break
+        }
+        let i = this.prerelease.length
+        while (--i >= prefix.length) {
+          if (typeof this.prerelease[i] === 'number') {
+            this.prerelease[i]++
+            break
           }
         }
-        if (identifier) {
-          // 1.2.0-beta.1 bumps to 1.2.0-beta.2,
-          // 1.2.0-beta.fooblz or 1.2.0-beta bumps to 1.2.0-beta.0
-          let prerelease = [identifier, base]
-          if (identifierBase === false) {
-            prerelease = [identifier]
-          }
-          if (isPrereleaseIdentifier(this.prerelease, identifier)) {
-            const prereleaseBase = this.prerelease[identifier.split('.').length]
-            if (isNaN(prereleaseBase)) {
-              this.prerelease = prerelease
-            }
-          } else {
-            this.prerelease = prerelease
-          }
+        if (i < prefix.length) {
+          this.prerelease.push(base)
         }
         break
       }
