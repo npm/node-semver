@@ -85,3 +85,17 @@ t.test('args with equals', t => Promise.all([
   t.equal(res1.out.trim(), expected)
   t.strictSame(res1, res2, args.join(' '))
 })))
+
+t.test('equals inside a positional argument are passed to the version parser', async t => {
+  const invalid = await run(['release=1.2.3'])
+  t.equal(invalid.code, 1)
+  t.equal(invalid.out, '')
+
+  const loose = await run(['--loose', '=1.2.3'])
+  t.equal(loose.code, 0)
+  t.equal(loose.out.trim(), '1.2.3')
+
+  const coerced = await run(['--coerce', 'release7=1.2.3'])
+  t.equal(coerced.code, 0)
+  t.equal(coerced.out.trim(), '7.0.0')
+})

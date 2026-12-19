@@ -34,6 +34,10 @@ let reverse = false
 
 let options = {}
 
+const optionsWithValues = new Set([
+  '-v', '--version', '-i', '--inc', '--increment', '--preid', '-r', '--range', '-n',
+])
+
 const main = () => {
   if (!argv.length) {
     return help()
@@ -41,7 +45,7 @@ const main = () => {
   while (argv.length) {
     let a = argv.shift()
     const indexOfEqualSign = a.indexOf('=')
-    if (indexOfEqualSign !== -1) {
+    if (indexOfEqualSign !== -1 && optionsWithValues.has(a.slice(0, indexOfEqualSign))) {
       const value = a.slice(indexOfEqualSign + 1)
       a = a.slice(0, indexOfEqualSign)
       argv.unshift(value)
