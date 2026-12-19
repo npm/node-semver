@@ -55,6 +55,14 @@ test('diff versions test', (t) => {
   t.end()
 })
 
+test('accepts options', (t) => {
+  t.equal(diff('01.2.3', '1.3.0', { loose: true }), 'minor')
+  t.equal(diff('=1.2.3', '1.3.0', { loose: true }), 'minor')
+  t.equal(diff('1.2.3', '=1.2.4', { loose: true }), 'patch')
+  t.throws(() => diff('01.2.3', '1.3.0'), { name: 'TypeError' })
+  t.end()
+})
+
 test('throws on bad version', (t) => {
   t.throws(() => {
     diff('bad', '1.2.3')
