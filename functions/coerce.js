@@ -38,7 +38,7 @@ const coerce = (version, options) => {
         (!match || match.index + match[0].length !== version.length)
     ) {
       if (!match ||
-            next.index + next[0].length !== match.index + match[0].length) {
+            next.index + next[0].length > match.index + match[0].length) {
         match = next
       }
       coerceRtlRegex.lastIndex = next.index + next[1].length + next[2].length

@@ -147,6 +147,14 @@ test('coerce tests', (t) => {
     ['1.2.3.4-rc.5+rev.6/7', '7.0.0', { rtl: true, includePrerelease: true }],
     ['1.2.3.4-rc/7.5+rev.6', '7.5.0+rev.6', { rtl: true, includePrerelease: true }],
     ['1.2.3.4/7-rc.5+rev.6', '7.0.0-rc.5+rev.6', { rtl: true, includePrerelease: true }],
+    ['1.2.3-rc1a/foo', '1.2.3-rc1a', { rtl: true, includePrerelease: true }],
+    ['1.2.3+git.1234abcd  ', '1.2.3+git.1234abcd', { rtl: true, includePrerelease: true }],
+    ['pkg-1.2.3-beta.1+g123abc_linux.tgz',
+      '1.2.3-beta.1+g123abc', { rtl: true, includePrerelease: true }],
+    ['1.2.3-1.2.3.4/foo', '1.2.3-1.2.3.4', { rtl: true, includePrerelease: true }],
+    ['1.2.3.4-rc1a/foo', '2.3.4-rc1a', { rtl: true, includePrerelease: true }],
+    ['1.0.0-alpha1a/2.0.0-beta2b/tail', '2.0.0-beta2b', { rtl: true, includePrerelease: true }],
+    ['1.2.3-rc1a/4.5.6', '4.5.6', { rtl: true, includePrerelease: true }],
   ]
   coerceToValid.forEach(([input, expected, options]) => {
     const coerceExpression = `coerce(${input}, ${JSON.stringify(options)})`
