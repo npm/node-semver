@@ -38,6 +38,13 @@ t.test('inc tests', t => Promise.all([
   ['-i', 'invalid', '1.0.0'], // invalid -i value, should warn
 ].map(args => t.resolveMatchSnapshot(run(args), args.join(' ')))))
 
+t.test('implicit patch increment accepts a coerced version without warning', async t => {
+  const result = await run(['-i', '1.2', '--coerce'])
+  t.equal(result.code, 0)
+  t.equal(result.out, '1.2.1\n')
+  t.equal(result.err, '')
+})
+
 t.test('help output', t => Promise.all([
   ['-h'],
   ['-?'],
