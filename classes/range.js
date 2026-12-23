@@ -511,6 +511,14 @@ const replaceGTE0 = (comp, options) => {
 const hyphenReplace = incPr => ($0,
   from, fM, fm, fp, fpr, fb,
   to, tM, tm, tp, tpr) => {
+  // Keep an invalid endpoint for normal comparator validation. In loose
+  // mode this drops the whole hyphen range, including the other endpoint.
+  if (invalidXRangeOrder(fM, fm, fp)) {
+    return from
+  }
+  if (invalidXRangeOrder(tM, tm, tp)) {
+    return to
+  }
   if (isX(fM)) {
     from = ''
   } else if (isX(fm)) {
