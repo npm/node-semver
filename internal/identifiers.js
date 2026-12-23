@@ -1,6 +1,17 @@
 'use strict'
 
 const numeric = /^[0-9]+$/
+const compareNumericIdentifiers = (a, b) => {
+  a = String(a).replace(/^0+/, '') || '0'
+  b = String(b).replace(/^0+/, '') || '0'
+
+  if (a.length !== b.length) {
+    return a.length < b.length ? -1 : 1
+  }
+
+  return a === b ? 0 : a < b ? -1 : 1
+}
+
 const compareIdentifiers = (a, b) => {
   if (typeof a === 'number' && typeof b === 'number') {
     return a === b ? 0 : a < b ? -1 : 1
@@ -10,8 +21,7 @@ const compareIdentifiers = (a, b) => {
   const bnum = numeric.test(b)
 
   if (anum && bnum) {
-    a = +a
-    b = +b
+    return compareNumericIdentifiers(a, b)
   }
 
   return a === b ? 0

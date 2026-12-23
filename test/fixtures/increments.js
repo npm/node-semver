@@ -1,5 +1,7 @@
 'use strict'
 
+const MAX_SAFE_INTEGER = Number.MAX_SAFE_INTEGER || 9007199254740991
+
 //  [version, inc, result, options, identifier, identifierBase]
 //  inc(version, inc, options, identifier, identifierBase) -> result
 module.exports = [
@@ -50,6 +52,13 @@ module.exports = [
   ['1.2.0-1', 'release', '1.2.0'],
   ['1.2.3-1', 'release', '1.2.3'],
   ['1.2.3', 'release', null],
+  [`${MAX_SAFE_INTEGER}.0.0`, 'major', null],
+  [`${MAX_SAFE_INTEGER}.0.0`, 'premajor', null],
+  [`1.${MAX_SAFE_INTEGER}.0`, 'minor', null],
+  [`1.${MAX_SAFE_INTEGER}.0`, 'preminor', null],
+  [`1.2.${MAX_SAFE_INTEGER}`, 'patch', null],
+  [`1.2.${MAX_SAFE_INTEGER}`, 'prepatch', null],
+  [`1.2.${MAX_SAFE_INTEGER}`, 'prerelease', null],
 
   // [version, inc, result, identifierIndex, loose, identifier]
   ['1.2.3', 'major', '2.0.0', false, 'dev'],
