@@ -223,6 +223,9 @@ class SemVer {
 
     switch (release) {
       case 'premajor':
+        if (this.major >= MAX_SAFE_INTEGER) {
+          throw new TypeError('Invalid major version')
+        }
         this.prerelease.length = 0
         this.patch = 0
         this.minor = 0
@@ -230,12 +233,18 @@ class SemVer {
         this.inc('pre', identifier, identifierBase)
         break
       case 'preminor':
+        if (this.minor >= MAX_SAFE_INTEGER) {
+          throw new TypeError('Invalid minor version')
+        }
         this.prerelease.length = 0
         this.patch = 0
         this.minor++
         this.inc('pre', identifier, identifierBase)
         break
       case 'prepatch':
+        if (this.patch >= MAX_SAFE_INTEGER) {
+          throw new TypeError('Invalid patch version')
+        }
         // If this is already a prerelease, it will bump to the next version
         // drop any prereleases that might already exist, since they are not
         // relevant at this point.
@@ -247,6 +256,9 @@ class SemVer {
       // prepatch.
       case 'prerelease':
         if (this.prerelease.length === 0) {
+          if (this.patch >= MAX_SAFE_INTEGER) {
+            throw new TypeError('Invalid patch version')
+          }
           this.inc('patch', identifier, identifierBase)
         }
         this.inc('pre', identifier, identifierBase)
@@ -268,6 +280,9 @@ class SemVer {
           this.patch !== 0 ||
           this.prerelease.length === 0
         ) {
+          if (this.major >= MAX_SAFE_INTEGER) {
+            throw new TypeError('Invalid major version')
+          }
           this.major++
         }
         this.minor = 0
@@ -280,6 +295,9 @@ class SemVer {
         // 1.2.0-5 bumps to 1.2.0
         // 1.2.1 bumps to 1.3.0
         if (this.patch !== 0 || this.prerelease.length === 0) {
+          if (this.minor >= MAX_SAFE_INTEGER) {
+            throw new TypeError('Invalid minor version')
+          }
           this.minor++
         }
         this.patch = 0
@@ -291,6 +309,9 @@ class SemVer {
         // 1.2.0-5 patches to 1.2.0
         // 1.2.0 patches to 1.2.1
         if (this.prerelease.length === 0) {
+          if (this.patch >= MAX_SAFE_INTEGER) {
+            throw new TypeError('Invalid patch version')
+          }
           this.patch++
         }
         this.prerelease = []
