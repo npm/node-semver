@@ -309,6 +309,11 @@ const ranges = [
   ['^0.0.x', '<0.1.0-0'],
   ['^0.0.0', '<0.0.1-0'],
   ['^0.1.2-beta.1', '>=0.1.2-beta.1 <0.2.0-0'],
+  // A hyphen cannot turn an invalid x-range into an open or partial bound.
+  ['1.x.5 - 2.3.4', null],
+  ['1.2.3 - 2.*.5', null],
+  ['x.1 - 2', null],
+  ['1 - X.2 || 4.0.0', null],
   // Open hyphen bounds and asymmetric partial/prerelease endpoints.
   ['* - *', '*'],
   ['* - 2.3.4', '<=2.3.4'],
@@ -370,6 +375,7 @@ const ranges = [
 
 // Static expectations for the same option-sensitive inputs across major versions.
 const looseOverrides = new Map([
+  ['1 - X.2 || 4.0.0', '4.0.0'],
   ['== 1', '>=1.0.0 <2.0.0-0'],
   ['>v= 1.2.3', '1.2.3'],
   ['> +foo 1.2.3', '1.2.3'],
