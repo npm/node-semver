@@ -51,6 +51,22 @@ test('ranges intersect', (t) => {
   t.end()
 })
 
+test('ranges that overlap only at prereleases of the upper bound', t => {
+  for (const [left, right] of [
+    ['>1.0.0 <2.0.0', '^2.0.0-0'],
+    ['>=16.0.0 <17.0.0', '^17.0.0-0'],
+  ]) {
+    for (const [a, b] of [[left, right], [right, left]]) {
+      t.equal(intersects(a, b), false, `${a} <~> ${b} by default`)
+      t.equal(intersects(a, b, { includePrerelease: false }), false,
+        `${a} <~> ${b} excluding prereleases`)
+      t.equal(intersects(a, b, { includePrerelease: true }), true,
+        `${a} <~> ${b} including prereleases`)
+    }
+  }
+  t.end()
+})
+
 test('missing comparator parameter in intersect comparators', (t) => {
   t.throws(() => {
     new Comparator('>1.0.0').intersects()

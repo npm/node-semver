@@ -76,7 +76,7 @@ class Comparator {
     return cmp(version, this.operator, this.semver, this.options)
   }
 
-  intersects (comp, options) {
+  intersects (comp, options, thisSet = [this], compSet = [comp]) {
     if (!(comp instanceof Comparator)) {
       throw new TypeError('a Comparator is required')
     }
@@ -119,17 +119,24 @@ class Comparator {
       this.operator.includes('=') && comp.operator.includes('=')) {
       return true
     }
-    // opposite directions less than
-    if (cmp(this.semver, '<', comp.semver, options) &&
-      this.operator.startsWith('>') && comp.operator.startsWith('<')) {
-      return true
+
+    // Opposite directions
+    const increasing = this.operator.startsWith('>')
+    const lower = increasing ? this : comp
+    const upper = increasing ? comp : this
+    if (lower.semver.compare(upper.semver) >= 0) {
+      return false
     }
-    // opposite directions greater than
-    if (cmp(this.semver, '>', comp.semver, options) &&
-      this.operator.startsWith('<') && comp.operator.startsWith('>')) {
-      return true
+
+    // Between >=2.0.0-beta and <2.0.0 only prereleases fit.
+    // The upper bound's set must also allow them for this tuple.
+    if (!options.includePrerelease && upper.operator === '<' &&
+        lower.semver.prerelease.length && lower.semver.compareMain(upper.semver) === 0) {
+      const set = increasing ? compSet : thisSet
+      return set.some(c =>
+        c.semver.prerelease.length && c.semver.compareMain(upper.semver) === 0)
     }
-    return false
+    return true
   }
 }
 

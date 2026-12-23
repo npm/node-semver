@@ -183,7 +183,8 @@ class Range {
             isSatisfiable(rangeComparators, options) &&
             thisComparators.every((thisComparator) => {
               return rangeComparators.every((rangeComparator) => {
-                return thisComparator.intersects(rangeComparator, options)
+                return thisComparator.intersects(rangeComparator, options,
+                  thisComparators, rangeComparators)
               })
             })
           )
@@ -249,7 +250,7 @@ const isSatisfiable = (comparators, options) => {
 
   while (result && remainingComparators.length) {
     result = remainingComparators.every((otherComparator) => {
-      return testComparator.intersects(otherComparator, options)
+      return testComparator.intersects(otherComparator, options, comparators, comparators)
     })
 
     testComparator = remainingComparators.pop()
