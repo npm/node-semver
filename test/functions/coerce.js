@@ -4,6 +4,7 @@ const { test } = require('tap')
 const coerce = require('../../functions/coerce')
 const parse = require('../../functions/parse')
 const valid = require('../../functions/valid')
+const { safeRe, t: token } = require('../../internal/re')
 
 test('coerce tests', (t) => {
   // Expected to be null (cannot be coerced).
@@ -162,5 +163,22 @@ test('coerce tests', (t) => {
   t.same(valid(coerce('42.6.7-alpha+rev.1', { includePrerelease: true })), '42.6.7-alpha')
   t.same(valid(coerce('v2')), '2.0.0')
 
+  t.end()
+})
+
+test('rtl coerce does not scan a long prerelease again for every number in it', (t) => {
+  const options = { rtl: true, includePrerelease: true }
+  const regex = safeRe[token.COERCERTLFULL]
+  let calls = 0
+  regex.exec = function (string) {
+    calls++
+    return RegExp.prototype.exec.call(this, string)
+  }
+  t.teardown(() => delete regex.exec)
+
+  const long = `1${'-1.1'.repeat(5000)}`
+  t.equal(coerce(`${long}//`, options), null)
+  t.ok(calls < 500, `${calls} calls`)
+  t.equal(coerce(`${long}/7.1-rc.2`, options).version, '7.1.0-rc.2')
   t.end()
 })

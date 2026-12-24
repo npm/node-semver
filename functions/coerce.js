@@ -2,6 +2,7 @@
 
 const SemVer = require('../classes/semver')
 const parse = require('./parse')
+const { MAX_LENGTH } = require('../internal/constants')
 const { safeRe: re, t } = require('../internal/re')
 
 const coerce = (version, options) => {
@@ -41,7 +42,13 @@ const coerce = (version, options) => {
             next.index + next[0].length !== match.index + match[0].length) {
         match = next
       }
-      coerceRtlRegex.lastIndex = next.index + next[1].length + next[2].length
+      // A match that is longer than a version can be is not useful. Only look
+      // at its end for the next one, so that it is not scanned again from
+      // every number inside of it.
+      coerceRtlRegex.lastIndex = Math.max(
+        next.index + next[1].length + next[2].length,
+        next.index + next[0].length - MAX_LENGTH
+      )
     }
     // leave it in a clean state
     coerceRtlRegex.lastIndex = -1
