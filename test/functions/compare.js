@@ -17,6 +17,33 @@ test('comparison tests', t => {
   }))
 })
 
+test('compare reuses SemVer instances with matching options', t => {
+  let calls = 0
+  const compareVersions = t.mock('../../functions/compare.js', {
+    '../../classes/semver.js': new Proxy(SemVer, {
+      construct (target, args) {
+        calls++
+        return Reflect.construct(target, args)
+      },
+    }),
+  })
+  const a = new SemVer('1.0.0')
+  const b = new SemVer('2.0.0')
+  t.equal(compareVersions(a, b), -1)
+  t.equal(calls, 0, 'neither version needs to be constructed')
+  t.equal(compareVersions(b, '1.0.0'), 1)
+  t.equal(calls, 1, 'only the string needs to be parsed')
+  const loose = new SemVer('01.0.0', true)
+  const pre = new SemVer('2.0.0', { includePrerelease: true })
+  calls = 0
+  t.equal(compareVersions(loose, pre), -1)
+  t.equal(calls, 2, 'different options still require reparsing')
+  t.equal(compareVersions(loose, loose, true), 0)
+  t.equal(compareVersions(pre, pre, { includePrerelease: true }), 0)
+  t.equal(calls, 2, 'matching non-default options reuse both versions')
+  t.end()
+})
+
 test('equality tests', (t) => {
   // [version1, version2]
   // version1 should be equivalent to version2
