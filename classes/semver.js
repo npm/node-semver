@@ -321,9 +321,9 @@ class SemVer {
         if (identifier) {
           // 1.2.0-beta.1 bumps to 1.2.0-beta.2,
           // 1.2.0-beta.fooblz or 1.2.0-beta bumps to 1.2.0-beta.0
-          let prerelease = [identifier, base]
+          let prerelease = [...identifier.split('.'), base]
           if (identifierBase === false) {
-            prerelease = [identifier]
+            prerelease = identifier.split('.')
           }
           if (isPrereleaseIdentifier(this.prerelease, identifier)) {
             const prereleaseBase = this.prerelease[identifier.split('.').length]
