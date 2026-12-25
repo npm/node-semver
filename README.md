@@ -217,6 +217,22 @@ object to any
 [functions](https://github.com/npm/node-semver#functions) that do
 range matching.
 
+For example, use `^1.0.2-0` to opt into prereleases of 1.0.2 while
+still accepting stable updates in the 1.x series. The `-0` applies only
+to 1.0.2. To consider prereleases of later versions in the range as
+well, pass `--include-prerelease` on the command line:
+
+```bash
+$ semver --range "^1.0.2-0" 1.0.2-6 1.0.3-6 1.0.3 2.0.0
+1.0.2-6
+1.0.3
+
+$ semver --include-prerelease --range "^1.0.2-0" 1.0.2-6 1.0.3-6 1.0.3 2.0.0
+1.0.2-6
+1.0.3-6
+1.0.3
+```
+
 #### Prerelease Identifiers
 
 The method `.inc` takes an additional `identifier` string argument that
