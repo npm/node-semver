@@ -3,6 +3,7 @@
 const { test } = require('tap')
 const inc = require('../../functions/inc')
 const parse = require('../../functions/parse')
+const SemVer = require('../../classes/semver')
 const increments = require('../fixtures/increments.js')
 
 test('increment versions test', (t) => {
@@ -43,5 +44,16 @@ test('increment versions test', (t) => {
     }
   })
 
+  t.end()
+})
+
+test('dotted identifier is stored as separate prerelease components', (t) => {
+  const v = new SemVer('1.0.0')
+  v.inc('prerelease', 'alpha.beta')
+  t.same(v.prerelease, ['alpha', 'beta', 0])
+  t.equal(v.version, '1.0.1-alpha.beta.0')
+  v.inc('prerelease', 'alpha.beta')
+  t.same(v.prerelease, ['alpha', 'beta', 1])
+  t.equal(v.version, '1.0.1-alpha.beta.1')
   t.end()
 })
