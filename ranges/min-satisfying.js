@@ -1,6 +1,6 @@
 'use strict'
 
-const SemVer = require('../classes/semver')
+const parse = require('../functions/parse')
 const Range = require('../classes/range')
 const minSatisfying = (versions, range, options) => {
   let min = null
@@ -12,13 +12,10 @@ const minSatisfying = (versions, range, options) => {
     return null
   }
   versions.forEach((v) => {
-    if (rangeObj.test(v)) {
-      // satisfies(v, range, options)
-      if (!min || minSV.compare(v) === 1) {
-        // compare(min, v, true)
-        min = v
-        minSV = new SemVer(min, options)
-      }
+    const candidate = parse(v, options)
+    if (rangeObj.test(candidate) && (!minSV || minSV.compare(candidate) === 1)) {
+      min = v
+      minSV = candidate
     }
   })
   return min

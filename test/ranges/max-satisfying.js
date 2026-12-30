@@ -1,6 +1,7 @@
 'use strict'
 
 const { test } = require('tap')
+const SemVer = require('../../classes/semver')
 const maxSatisfying = require('../../ranges/max-satisfying')
 
 test('max satisfying', (t) => {
@@ -23,5 +24,13 @@ test('max satisfying', (t) => {
 test('bad ranges in max satisfying', (t) => {
   const r = 'some frogs and sneks-v2.5.6'
   t.equal(maxSatisfying([], r), null)
+  t.end()
+})
+
+test('max satisfying keeps the first matching input at equal precedence', (t) => {
+  const versions = ['bad', '1.0.0', 'v2.0.0+first', '2.0.0+second']
+  t.equal(maxSatisfying(versions, '*'), versions[2])
+  const candidate = new SemVer(versions[2])
+  t.equal(maxSatisfying([versions[1], candidate], '*'), candidate)
   t.end()
 })
