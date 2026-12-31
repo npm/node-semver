@@ -175,20 +175,19 @@ class Range {
       throw new TypeError('a Range is required')
     }
 
+    const opts = parseOptions(options)
+    let otherSummaries = null
     return this.set.some((thisComparators) => {
-      return (
-        isSatisfiable(thisComparators, options) &&
-        range.set.some((rangeComparators) => {
-          return (
-            isSatisfiable(rangeComparators, options) &&
-            thisComparators.every((thisComparator) => {
-              return rangeComparators.every((rangeComparator) => {
-                return thisComparator.intersects(rangeComparator, options)
-              })
-            })
-          )
-        })
-      )
+      const left = summarizeComparators(thisComparators, options, opts)
+      if (!left.satisfiable) {
+        return false
+      }
+      if (otherSummaries === null) {
+        otherSummaries = range.set.map(c => summarizeComparators(c, options, opts))
+      }
+      return otherSummaries.some((right) => {
+        return right.satisfiable && summariesIntersect(left, right, options, opts)
+      })
     })
   }
 
@@ -224,6 +223,7 @@ const parseOptions = require('../internal/parse-options')
 const Comparator = require('./comparator')
 const debug = require('../internal/debug')
 const SemVer = require('./semver')
+const compare = require('../functions/compare')
 const trimComparatorWhitespace = require('../internal/trim-comparator-whitespace')
 const {
   safeRe: re,
@@ -240,22 +240,111 @@ const BUILDSTRIPRE = new RegExp(src[t.BUILD], 'g')
 const isNullSet = c => c.value === '<0.0.0-0'
 const isAny = c => c.value === ''
 
-// take a set of comparators and determine whether there
-// exists a version which can satisfy it
-const isSatisfiable = (comparators, options) => {
-  let result = true
-  const remainingComparators = comparators.slice()
-  let testComparator = remainingComparators.pop()
+// dir is 1 for lower bounds (keep highest, '>' beats '>=')
+// and -1 for upper bounds (keep lowest, '<' beats '<=').
+// Two tied bounds with distinct version strings cannot both match the same
+// opposing endpoint's version check, so the merged bound becomes strict.
+const mergeBounds = (a, b, dir, opts) => {
+  if (!a) {
+    return b
+  }
+  if (!b) {
+    return a
+  }
+  const diff = compare(a.semver, b.semver, opts) * dir
+  if (diff < 0) {
+    return b
+  }
+  if (diff > 0) {
+    return a
+  }
+  return {
+    semver: a.semver,
+    strict: a.strict || b.strict || a.semver.version !== b.semver.version,
+  }
+}
 
-  while (result && remainingComparators.length) {
-    result = remainingComparators.every((otherComparator) => {
-      return testComparator.intersects(otherComparator, options)
-    })
+const boundsIntersect = (lower, upper, opts) => {
+  if (!lower || !upper) {
+    return true
+  }
+  if (lower.semver.version === upper.semver.version) {
+    return !lower.strict && !upper.strict
+  }
+  return compare(lower.semver, upper.semver, opts) < 0
+}
 
-    testComparator = remainingComparators.pop()
+const eqsSatisfy = (eqs, comparators, options, skipSelf, eqOnLeft) => {
+  for (let i = 0; i < eqs.length; i++) {
+    const eq = eqs[i]
+    for (let j = 0; j < comparators.length; j++) {
+      const other = comparators[j]
+      if (skipSelf && other === eq) {
+        continue
+      }
+      // Preserve operand order because '*' .intersects('=pre') is asymmetric
+      if (!(eqOnLeft ? eq.intersects(other, options) : other.intersects(eq, options))) {
+        return false
+      }
+    }
+  }
+  return true
+}
+
+// Summarize a comparator set into tightest lower/upper bounds so intersects()
+// runs in O(n + m) instead of checking every pair in O(n^2 + m^2 + n*m).
+const summarizeComparators = (comparators, options, opts) => {
+  let lower = null
+  let upper = null
+  let hasLt0 = false
+  let boundCount = 0
+  const eqs = []
+
+  for (let i = 0; i < comparators.length; i++) {
+    const c = comparators[i]
+    if (c.operator === '') {
+      if (c.value !== '') {
+        eqs.push(c)
+      }
+      continue
+    }
+    boundCount++
+    if (opts.includePrerelease ? c.value === '<0.0.0-0' : c.value.startsWith('<0.0.0')) {
+      hasLt0 = true
+    }
+    const bound = { semver: c.semver, strict: c.operator.length === 1 }
+    if (c.operator[0] === '>') {
+      lower = mergeBounds(lower, bound, 1, opts)
+    } else {
+      upper = mergeBounds(upper, bound, -1, opts)
+    }
   }
 
-  return result
+  let satisfiable = true
+  if (comparators.length > 1) {
+    satisfiable = !(hasLt0 && boundCount > 1) &&
+      eqsSatisfy(eqs, comparators, options, true, true) &&
+      boundsIntersect(lower, upper, opts)
+  }
+
+  return { comparators, lower, upper, hasLt0, boundCount, eqs, satisfiable }
+}
+
+const summariesIntersect = (left, right, options, opts) => {
+  if ((left.hasLt0 && right.boundCount > 0) || (right.hasLt0 && left.boundCount > 0)) {
+    return false
+  }
+  if (left.eqs.length && !eqsSatisfy(left.eqs, right.comparators, options, false, true)) {
+    return false
+  }
+  if (right.eqs.length && !eqsSatisfy(right.eqs, left.comparators, options, false, false)) {
+    return false
+  }
+  return boundsIntersect(
+    mergeBounds(left.lower, right.lower, 1, opts),
+    mergeBounds(left.upper, right.upper, -1, opts),
+    opts
+  )
 }
 
 // comprised of xranges, tildes, stars, and gtlt's at this point.

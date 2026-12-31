@@ -161,6 +161,54 @@ test('missing range parameter in range intersect', (t) => {
   t.end()
 })
 
+test('summarized bound intersections match edge cases', (t) => {
+  const cases = [
+    ['>=1.0.0-9007199254740992 >=1.0.0-9007199254740993', '<=1.0.0-9007199254740992', undefined, false],
+    ['>=1.0.0-9007199254740992 >=1.0.0-9007199254740993', '<=1.0.0-9007199254740993', undefined, false],
+    ['<=1.0.0-9007199254740992 <=1.0.0-9007199254740993', '>=1.0.0-9007199254740992', undefined, false],
+    ['>=1.0.0 >=1.0.0', '<=1.0.0', undefined, true],
+    ['>=1.0.0 >1.0.0', '<=1.0.0', undefined, false],
+    ['>1.0.0 >=1.0.0', '<=1.0.0', undefined, false],
+    ['<=1.0.0 <1.0.0', '>=1.0.0', undefined, false],
+    ['<1.0.0 <=1.0.0', '>=1.0.0', undefined, false],
+    ['>=1.0.0 <1.0.0', '*', undefined, false],
+    ['*', '>=1.0.0 <1.0.0', undefined, false],
+    ['*', '=1.0.0-a', undefined, true],
+    ['=1.0.0-a', '*', undefined, false],
+    ['=1.0.0-a >=1.0.0-0', '>=0.0.0', undefined, false],
+    ['=1.0.0-a =1.0.0-b', '>=1.0.0-0', undefined, false],
+    ['<0.0.0', '*', undefined, true],
+    ['<0.0.0', '>=1.0.0', undefined, false],
+    ['>=1.0.0', '<0.0.0', undefined, false],
+    ['<0.0.0 >=1.0.0', '*', undefined, false],
+    ['<0.0.0-0 >=1.0.0', '*', { includePrerelease: true }, true],
+    ['<0.0.0-0', '>=1.0.0', { includePrerelease: true }, false],
+    ['=1.0.0 >=0.5.0', '>=0.0.0 <=2.0.0', undefined, true],
+    ['>=0.0.0 <=2.0.0', '=1.0.0 >=0.5.0', undefined, true],
+    ['=1.0.0', '=2.0.0', undefined, false],
+  ]
+
+  for (const [r0, r1, opts, expect] of cases) {
+    t.equal(
+      new Range(r0, opts).intersects(new Range(r1, opts), opts),
+      expect,
+      `${r0} <~> ${r1} (${JSON.stringify(opts)})`
+    )
+  }
+
+  // Exercise a large multi-comparator conjunction and multi-branch OR
+  const manyLow = new Range(Array.from({ length: 50 }, (_, i) => `>=1.0.${i}`).join(' '))
+  const manyHigh = new Range(Array.from({ length: 50 }, (_, i) => `<=2.0.${i}`).join(' '))
+  const tooLow = new Range(Array.from({ length: 50 }, (_, i) => `<=0.9.${i}`).join(' '))
+  t.equal(manyLow.intersects(manyHigh), true)
+  t.equal(manyLow.intersects(tooLow), false)
+  t.equal(
+    new Range('>=1.0.0 <1.0.0 || >=2.0.0 <=2.5.0').intersects(new Range('>=3.0.0 || =2.2.0')),
+    true
+  )
+  t.end()
+})
+
 test('cache', (t) => {
   const cached = Symbol('cached')
   const r1 = new Range('1.0.0')
