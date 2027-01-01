@@ -66,6 +66,7 @@ test('minimum version in range tests', (t) => {
 
     // Impossible range
     ['>4 <3', null],
+    ['>=0.0.0 <0.0.0-a', null],
   ].forEach((tuple) => {
     const range = tuple[0]
     const version = tuple[1]

@@ -112,6 +112,20 @@ test('negative range tests', t => {
   })
 })
 
+test('retain >=0.0.0 when another comparator admits 0.0.0 prereleases', t => {
+  for (const includePrerelease of [false, true]) {
+    const options = { includePrerelease }
+    t.notOk(new Range('>=0.0.0 <0.0.0-a', options).test('0.0.0-0'))
+    const range = new Range('>=0.0.0-beta >=0.0.0', options)
+    t.notOk(range.test('0.0.0-rc.1'))
+    t.ok(range.test('0.0.0'))
+  }
+  t.notOk(new Range('>=0.0.0 >00.0.0alpha', { loose: true }).test('0.0.0-beta'))
+  t.equal(new Range('>=0.0.0 <1.0.0-alpha').range, '<1.0.0-alpha')
+  t.equal(new Range('>=v0.0.0 >=0.0.0').range, '>=0.0.0')
+  t.end()
+})
+
 test('strict vs loose ranges', (t) => {
   [
     ['>=01.02.03', '>=1.2.3'],
