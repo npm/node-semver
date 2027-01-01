@@ -25,12 +25,16 @@ const isPrereleaseIdentifier = (prerelease, identifier) => {
 class SemVer {
   constructor (version, options) {
     options = parseOptions(options)
+    let build
 
     if (version instanceof SemVer) {
       if (version.loose === !!options.loose &&
         version.includePrerelease === !!options.includePrerelease) {
         return version
       } else {
+        // Reparse only the normalized version. Adding the build here could
+        // exceed MAX_LENGTH if normalizing a loose prerelease added a hyphen.
+        build = version.build
         version = version.version
       }
     } else if (typeof version !== 'string') {
@@ -90,7 +94,12 @@ class SemVer {
       })
     }
 
-    this.build = m[5] ? m[5].split('.') : []
+    if (build && build.length) {
+      this.build = build.slice()
+      this.raw += `+${build.join('.')}`
+    } else {
+      this.build = m[5] ? m[5].split('.') : []
+    }
     this.format()
   }
 

@@ -72,6 +72,17 @@ test('return SemVer arg to ctor if options match', t => {
   t.end()
 })
 
+test('changing options keeps the build of a maximum-length loose version', t => {
+  const input = '1.2.3rc.1+'.padEnd(256, 'x')
+  const original = new SemVer(input, { loose: true })
+  const copy = new SemVer(original)
+  t.equal(copy.version, '1.2.3-rc.1')
+  t.equal(copy.raw, input.replace('rc', '-rc'))
+  t.strictSame(copy.build, original.build)
+  t.not(copy.build, original.build)
+  t.end()
+})
+
 test('really big numeric prerelease value', (t) => {
   const r = new SemVer(`1.2.3-beta.${Number.MAX_SAFE_INTEGER}0`)
   t.strictSame(r.prerelease, ['beta', '90071992547409910'])
