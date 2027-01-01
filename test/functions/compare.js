@@ -35,3 +35,13 @@ test('equality tests', (t) => {
   }))
   t.end()
 })
+
+test('compares prerelease numbers above Number.MAX_SAFE_INTEGER', (t) => {
+  const a = '1.0.0-9007199254740992'
+  const b = '1.0.0-9007199254740993'
+
+  t.equal(compare(a, b), -1)
+  t.equal(compare(b, a), 1)
+  t.equal(compare(a, a), 0)
+  t.end()
+})
