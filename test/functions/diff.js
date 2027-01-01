@@ -55,6 +55,18 @@ test('diff versions test', (t) => {
   t.end()
 })
 
+test('diff respects the options argument', (t) => {
+  t.equal(diff('01.2.3', '1.3.0', { loose: true }), 'minor')
+  t.equal(diff('=1.2.3', '1.3.0', { loose: true }), 'minor')
+  t.throws(() => {
+    diff('01.2.3', '1.3.0')
+  }, {
+    message: 'Invalid Version: 01.2.3',
+    name: 'TypeError',
+  })
+  t.end()
+})
+
 test('throws on bad version', (t) => {
   t.throws(() => {
     diff('bad', '1.2.3')
