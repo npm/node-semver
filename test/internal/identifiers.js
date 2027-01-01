@@ -22,3 +22,13 @@ test('rcompareIdentifiers and compareIdentifiers', (t) => {
   t.equal(rcompareIdentifiers(1, 1), 0)
   t.end()
 })
+
+test('compares numeric identifiers above Number.MAX_SAFE_INTEGER by value', (t) => {
+  t.equal(compareIdentifiers('9007199254740991', '9007199254740992'), -1)
+  t.equal(compareIdentifiers('9007199254740992', '9007199254740991'), 1)
+  t.equal(compareIdentifiers('9007199254740992', '9007199254740993'), -1)
+  t.equal(compareIdentifiers('9007199254740993', '9007199254740992'), 1)
+  t.equal(compareIdentifiers('9007199254740993', '9007199254740993'), 0)
+  t.equal(compareIdentifiers('01', '1'), 0)
+  t.end()
+})
