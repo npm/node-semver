@@ -138,8 +138,6 @@ class Range {
       .map(comp => parseComparator(comp, this.options))
       .join(' ')
       .split(/\s+/)
-      // >=0.0.0 is equivalent to *
-      .map(comp => replaceGTE0(comp, this.options))
 
     if (loose) {
       // in loose mode, throw out any that are not valid comparators
@@ -150,12 +148,21 @@ class Range {
     }
     debug('range list', rangeList)
 
+    // >=0.0.0 is only equivalent to * if the set excludes 0.0.0 prereleases.
+    // With includePrerelease, >=0.0.0-0 is always equivalent to *.
+    const comparators = rangeList.map(comp => new Comparator(comp, this.options))
+    const floor = this.includePrerelease ? '>=0.0.0-0' : '>=0.0.0'
+    const simplifyFloor = rangeList.includes(floor) &&
+      (this.includePrerelease || !comparators.some(isZeroPrerelease))
+
     // if any comparators are the null set, then replace with JUST null set
     // if more than one comparator, remove any * comparators
     // also, don't include the same comparator more than once
     const rangeMap = new Map()
-    const comparators = rangeList.map(comp => new Comparator(comp, this.options))
-    for (const comp of comparators) {
+    for (let i = 0; i < comparators.length; i++) {
+      const comp = simplifyFloor && rangeList[i] === floor
+        ? new Comparator('', this.options)
+        : comparators[i]
       if (isNullSet(comp)) {
         return [comp]
       }
@@ -239,6 +246,7 @@ const BUILDSTRIPRE = new RegExp(src[t.BUILD], 'g')
 
 const isNullSet = c => c.value === '<0.0.0-0'
 const isAny = c => c.value === ''
+const isZeroPrerelease = c => !isAny(c) && c.semver.version.startsWith('0.0.0-')
 
 // take a set of comparators and determine whether there
 // exists a version which can satisfy it
@@ -493,13 +501,6 @@ const replaceStars = (comp, options) => {
   return comp
     .trim()
     .replace(re[t.STAR], '')
-}
-
-const replaceGTE0 = (comp, options) => {
-  debug('replaceGTE0', comp, options)
-  return comp
-    .trim()
-    .replace(re[options.includePrerelease ? t.GTE0PRE : t.GTE0], '')
 }
 
 // This function is passed to string.replace(re[t.HYPHENRANGE])
