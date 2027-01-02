@@ -170,3 +170,27 @@ test('cache', (t) => {
   t.equal(r2.set[0][cached], true) // Will be true, showing it's cached.
   t.end()
 })
+
+test('ranges at MAX_SAFE_INTEGER boundaries', (t) => {
+  const MAX = Number.MAX_SAFE_INTEGER
+  const cases = [
+    [`^${MAX}.0.0`, `>=${MAX}.0.0`],
+    [`~${MAX}.${MAX}.0`, `>=${MAX}.${MAX}.0 <=${MAX}.${MAX}.${MAX}`],
+    [`^0.${MAX}.0`, `>=0.${MAX}.0 <=0.${MAX}.${MAX}`],
+    [`${MAX}.x`, `>=${MAX}.0.0`],
+    [`1.${MAX}.x`, `>=1.${MAX}.0 <=1.${MAX}.${MAX}`],
+    [`>${MAX}.x`, '<0.0.0-0'],
+    [`<=${MAX}.x`, '*'],
+    [`>1.${MAX}.x`, '>=2.0.0'],
+    [`<=1.${MAX}.x`, `<=1.${MAX}.${MAX}`],
+    [`1.2 - ${MAX}`, '>=1.2.0'],
+    [`1.2 - 3.${MAX}`, `>=1.2.0 <=3.${MAX}.${MAX}`],
+  ]
+  for (const [range, expect] of cases) {
+    t.equal(new Range(range).range || '*', expect, `${range} => ${expect}`)
+  }
+  t.ok(new Range(`^${MAX}.0.0`).test(`${MAX}.0.0`))
+  t.ok(new Range(`~1.${MAX}.0`).test(`1.${MAX}.${MAX}`))
+  t.notOk(new Range(`~1.${MAX}.0`).test('2.0.0'))
+  t.end()
+})
