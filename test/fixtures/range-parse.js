@@ -155,7 +155,7 @@ const ranges = [
   ['>x 2.x || * || <x', '*'],
   ['>=09090', null],
   ['>=09090-0', null],
-  [`^${MAX_SAFE_INTEGER}.0.0`, null],
+  [`^${MAX_SAFE_INTEGER}.0.0`, `>=${MAX_SAFE_INTEGER}.0.0`],
   [`=${MAX_SAFE_INTEGER}.0.0`, `${MAX_SAFE_INTEGER}.0.0`],
   [`^${MAX_SAFE_INTEGER - 1}.0.0`, `>=${MAX_SAFE_INTEGER - 1}.0.0 <${MAX_SAFE_INTEGER}.0.0-0`],
   // x-ranges with build metadata
@@ -361,10 +361,12 @@ const ranges = [
   [`${MAX_SAFE_INTEGER + 1}.0.0`, null],
   [`1.${MAX_SAFE_INTEGER + 1}.0`, null],
   [`1.2.${MAX_SAFE_INTEGER + 1}`, null],
-  [`~1.${MAX_SAFE_INTEGER}.0`, null],
-  [`^0.0.${MAX_SAFE_INTEGER}`, null],
-  [`>1.${MAX_SAFE_INTEGER}`, null],
-  [`<=${MAX_SAFE_INTEGER}`, null],
+  [`~1.${MAX_SAFE_INTEGER}.0`,
+    `>=1.${MAX_SAFE_INTEGER}.0 <=1.${MAX_SAFE_INTEGER}.${MAX_SAFE_INTEGER}`],
+  [`^0.0.${MAX_SAFE_INTEGER}`,
+    `>=0.0.${MAX_SAFE_INTEGER} <=0.0.${MAX_SAFE_INTEGER}`],
+  [`>1.${MAX_SAFE_INTEGER}`, '>=2.0.0'],
+  [`<=${MAX_SAFE_INTEGER}`, '*'],
   [`1.2.3 - 1.2.${MAX_SAFE_INTEGER}`, `>=1.2.3 <=1.2.${MAX_SAFE_INTEGER}`],
 ]
 
@@ -564,7 +566,7 @@ const prereleaseOverrides = new Map([
   ['1.2.3-beta.1 - 2.3.4', '>=1.2.3-beta.1 <2.3.5-0'],
   ['1.2.3 - 2.3.4-beta.1', '>=1.2.3-0 <=2.3.4-beta.1'],
   ['1.2\t-\n2.3', '>=1.2.0-0 <2.4.0-0'],
-  [`1.2.3 - 1.2.${MAX_SAFE_INTEGER}`, null],
+  [`1.2.3 - 1.2.${MAX_SAFE_INTEGER}`, `>=1.2.3-0 <=1.2.${MAX_SAFE_INTEGER}`],
 ])
 
 // Inherit each option's changes, then override differences caused by combining them.

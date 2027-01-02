@@ -232,7 +232,7 @@ const {
   tildeTrimReplace,
   caretTrimReplace,
 } = require('../internal/re')
-const { FLAG_INCLUDE_PRERELEASE, FLAG_LOOSE } = require('../internal/constants')
+const { FLAG_INCLUDE_PRERELEASE, FLAG_LOOSE, MAX_SAFE_INTEGER } = require('../internal/constants')
 
 // unbounded global build-metadata stripper used by parseRange
 const BUILDSTRIPRE = new RegExp(src[t.BUILD], 'g')
@@ -277,6 +277,24 @@ const parseComparator = (comp, options) => {
 
 const isX = id => !id || id.toLowerCase() === 'x' || id === '*'
 
+// The exclusive upper bound `<M.m.p-0` that tilde, caret, x-range and
+// hyphen ranges desugar to, where one component has already been
+// incremented. When that component passes MAX_SAFE_INTEGER the bound
+// itself is not a valid version, so express the same set of valid
+// versions without it: no valid version has a major above
+// MAX_SAFE_INTEGER, and `<M.(MAX+1).0-0` / `<M.m.(MAX+1)-0` contain
+// exactly the valid versions up to `M.MAX.MAX` / `M.m.MAX`.
+const upperBound = (M, m, p) => {
+  if (M > MAX_SAFE_INTEGER) {
+    return ''
+  } else if (m > MAX_SAFE_INTEGER) {
+    return `<=${M}.${MAX_SAFE_INTEGER}.${MAX_SAFE_INTEGER}`
+  } else if (p > MAX_SAFE_INTEGER) {
+    return `<=${M}.${m}.${MAX_SAFE_INTEGER}`
+  }
+  return `<${M}.${m}.${p}-0`
+}
+
 const invalidXRangeOrder = (M, m, p) => (
   (isX(M) && !isX(m)) ||
   (isX(m) && p && !isX(p))
@@ -310,18 +328,18 @@ const replaceTilde = (comp, options) => {
     if (isX(M)) {
       ret = ''
     } else if (isX(m)) {
-      ret = `>=${M}.0.0${z} <${+M + 1}.0.0-0`
+      ret = `>=${M}.0.0${z} ${upperBound(+M + 1, 0, 0)}`
     } else if (isX(p)) {
       // ~1.2 == >=1.2.0 <1.3.0-0
-      ret = `>=${M}.${m}.0${z} <${M}.${+m + 1}.0-0`
+      ret = `>=${M}.${m}.0${z} ${upperBound(M, +m + 1, 0)}`
     } else if (pr) {
       debug('replaceTilde pr', pr)
       ret = `>=${M}.${m}.${p}-${pr
-      } <${M}.${+m + 1}.0-0`
+      } ${upperBound(M, +m + 1, 0)}`
     } else {
       // ~1.2.3 == >=1.2.3 <1.3.0-0
       ret = `>=${M}.${m}.${p
-      } <${M}.${+m + 1}.0-0`
+      } ${upperBound(M, +m + 1, 0)}`
     }
 
     debug('tilde return', ret)
@@ -356,40 +374,40 @@ const replaceCaret = (comp, options) => {
     if (isX(M)) {
       ret = ''
     } else if (isX(m)) {
-      ret = `>=${M}.0.0${z} <${+M + 1}.0.0-0`
+      ret = `>=${M}.0.0${z} ${upperBound(+M + 1, 0, 0)}`
     } else if (isX(p)) {
       if (M === '0') {
-        ret = `>=${M}.${m}.0${z} <${M}.${+m + 1}.0-0`
+        ret = `>=${M}.${m}.0${z} ${upperBound(M, +m + 1, 0)}`
       } else {
-        ret = `>=${M}.${m}.0${z} <${+M + 1}.0.0-0`
+        ret = `>=${M}.${m}.0${z} ${upperBound(+M + 1, 0, 0)}`
       }
     } else if (pr) {
       debug('replaceCaret pr', pr)
       if (M === '0') {
         if (m === '0') {
           ret = `>=${M}.${m}.${p}-${pr
-          } <${M}.${m}.${+p + 1}-0`
+          } ${upperBound(M, m, +p + 1)}`
         } else {
           ret = `>=${M}.${m}.${p}-${pr
-          } <${M}.${+m + 1}.0-0`
+          } ${upperBound(M, +m + 1, 0)}`
         }
       } else {
         ret = `>=${M}.${m}.${p}-${pr
-        } <${+M + 1}.0.0-0`
+        } ${upperBound(+M + 1, 0, 0)}`
       }
     } else {
       debug('no pr')
       if (M === '0') {
         if (m === '0') {
           ret = `>=${M}.${m}.${p
-          } <${M}.${m}.${+p + 1}-0`
+          } ${upperBound(M, m, +p + 1)}`
         } else {
           ret = `>=${M}.${m}.${p
-          } <${M}.${+m + 1}.0-0`
+          } ${upperBound(M, +m + 1, 0)}`
         }
       } else {
         ret = `>=${M}.${m}.${p
-        } <${+M + 1}.0.0-0`
+        } ${upperBound(+M + 1, 0, 0)}`
       }
     }
 
@@ -471,12 +489,29 @@ const replaceXRange = (comp, options) => {
         pr = '-0'
       }
 
-      ret = `${gtlt + M}.${m}.${p}${pr}`
+      if (M > MAX_SAFE_INTEGER || m > MAX_SAFE_INTEGER) {
+        // The incremented component passed MAX_SAFE_INTEGER, so the
+        // comparator it would form is not a valid version. `>MAX.x` and
+        // `>M.MAX.x` (with M at the maximum) allow nothing, `<=MAX.x`
+        // allows everything, and the remaining cases are the same sets
+        // of valid versions as the next representable bound.
+        if (gtlt === '>=') {
+          ret = m > MAX_SAFE_INTEGER && M < MAX_SAFE_INTEGER
+            ? `>=${+M + 1}.0.0`
+            : '<0.0.0-0'
+        } else {
+          ret = M > MAX_SAFE_INTEGER
+            ? '*'
+            : upperBound(M, m, 0)
+        }
+      } else {
+        ret = `${gtlt + M}.${m}.${p}${pr}`
+      }
     } else if (xm) {
-      ret = `>=${M}.0.0${pr} <${+M + 1}.0.0-0`
+      ret = `>=${M}.0.0${pr} ${upperBound(+M + 1, 0, 0)}`
     } else if (xp) {
       ret = `>=${M}.${m}.0${pr
-      } <${M}.${+m + 1}.0-0`
+      } ${upperBound(M, +m + 1, 0)}`
     }
 
     debug('xRange return', ret)
@@ -526,13 +561,13 @@ const hyphenReplace = incPr => ($0,
   if (isX(tM)) {
     to = ''
   } else if (isX(tm)) {
-    to = `<${+tM + 1}.0.0-0`
+    to = upperBound(+tM + 1, 0, 0)
   } else if (isX(tp)) {
-    to = `<${tM}.${+tm + 1}.0-0`
+    to = upperBound(tM, +tm + 1, 0)
   } else if (tpr) {
     to = `<=${tM}.${tm}.${tp}-${tpr}`
   } else if (incPr) {
-    to = `<${tM}.${tm}.${+tp + 1}-0`
+    to = upperBound(tM, tm, +tp + 1)
   } else {
     to = `<=${to}`
   }
